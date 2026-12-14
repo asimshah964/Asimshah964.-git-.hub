@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asim Hisab Book</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial}
+header{padding:22px;background:#172b46;text-align:center}
+h1{margin:0;color:#55e6c1}
+.container{padding:16px;max-width:650px;margin:auto}
+.card{background:#1c2a40;padding:18px;border-radius:15px;margin:12px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:16px}
+input,select{background:#293a53;color:white}
+button{background:#19c99b;color:#102033;font-weight:bold}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#263b55;padding:17px;border-radius:12px}
+.stat h3{margin:0 0 10px;font-size:14px;color:#b7c7da}
+.stat strong{font-size:21px}
+#app{display:none}
+.entry{padding:12px 5px;border-bottom:1px solid #40516a}
+.small{color:#b7c7da;font-size:13px}
+.danger{background:#e45c67}
+</style>
+</head>
+<body>
+<header>
+<h1>ASIM HISAB BOOK</h1>
+<p>Premium Business Management</p>
+</header>
+
+<div class="container">
+<div class="card" id="login">
+<h2>🔐 Welcome Back</h2>
+<p>Enter your password</p>
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p class="small">Default password: 1234</p>
+</div>
+
+<div id="app">
+<div class="stats">
+<div class="stat"><h3>💰 Total Income</h3><strong id="income">Rs 0</strong></div>
+<div class="stat"><h3>💸 Total Expenses</h3><strong id="expense">Rs 0</strong></div>
+<div class="stat"><h3>📊 Balance</h3><strong id="balance">Rs 0</strong></div>
+<div class="stat"><h3>📒 Total Entries</h3><strong id="count">0</strong></div>
+</div>
+
+<div class="card">
+<h2>➕ Add New Entry</h2>
+<input id="title" placeholder="Description">
+<input id="amount" type="number" placeholder="Amount (Rs)">
+<select id="type">
+<option value="income">Income / Jama</option>
+<option value="expense">Expense / Kharcha</option>
+</select>
+<button onclick="addEntry()">Save Entry</button>
+</div>
+
+<div class="card">
+<h2>📋 Hisab Record</h2>
+<div id="records"></div>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+</div>
+</div>
+
+<script>
+let password="1234";
+let entries=JSON.parse(localStorage.getItem("asimEntries")||"[]");
+
+function login(){
+ if(document.getElementById("pass").value===password){
+ document.getElementById("login").style.display="none";
+ document.getElementById("app").style.display="block";
+ render();
+ }else alert("Wrong Password!");
+}
+function logout(){
+ document.getElementById("app").style.display="none";
+ document.getElementById("login").style.display="block";
+ document.getElementById("pass").value="";
+}
+function addEntry(){
+ let title=document.getElementById("title").value.trim();
+ let amount=Number(document.getElementById("amount").value);
+ let type=document.getElementById("type").value;
+ if(!title||amount<=0){alert("Enter valid details");return;}
+ entries.unshift({title,amount,type,date:new Date().toLocaleDateString()});
+ localStorage.setItem("asimEntries",JSON.stringify(entries));
+ document.getElementById("title").value="";
+ document.getElementById("amount").value="";
+ render();
+}
+function removeEntry(i){
+ if(confirm("Delete this entry?")){
+ entries.splice(i,1);
+ localStorage.setItem("asimEntries",JSON.stringify(entries));
+ render();
+ }
+}
+function render(){
+ let income=entries.filter(x=>x.type==="income").reduce((s,x)=>s+x.amount,0);
+ let expense=entries.filter(x=>x.type==="expense").reduce((s,x)=>s+x.amount,0);
+ document.getElementById("income").textContent="Rs "+income.toLocaleString();
+ document.getElementById("expense").textContent="Rs "+expense.toLocaleString();
+ document.getElementById("balance").textContent="Rs "+(income-expense).toLocaleString();
+ document.getElementById("count").textContent=entries.length;
+ document.getElementById("records").innerHTML=entries.map((x,i)=>`
+ <div class="entry">
+ <b>${escapeHTML(x.title)}</b>
+ <div class="small">${x.date} · ${x.type}</div>
+ <b>Rs ${x.amount.toLocaleString()}</b>
+ <button class="danger" onclick="removeEntry(${i})">Delete</button>
+ </div>`).join("")||"No records yet";
+}
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body>
+</html>
